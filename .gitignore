@@ -1,0 +1,6 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+build/
+crash.log
+*.zip

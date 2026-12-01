@@ -1,0 +1,7 @@
+# Copia este archivo como backend.hcl y reemplaza el nombre del bucket
+# por el que muestra `terraform -chdir=bootstrap output -raw bucket_estado`.
+# backend.hcl no contiene secretos: súbelo al repositorio (lo usa el pipeline del M16).
+bucket       = "andina-tfstate-123456789012"
+region       = "us-east-2"
+encrypt      = true
+use_lockfile = true

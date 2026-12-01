@@ -1,0 +1,7 @@
+{
+  "PK": {"S": "CLIENTE#123"},
+  "SK": {"S": "PEDIDO#2026-11-28#A0"},
+  "estado": {"S": "RECIBIDO"},
+  "fecha": {"S": "2026-11-28"},
+  "total": {"N": "45000"}
+}

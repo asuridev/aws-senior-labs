@@ -1,0 +1,9 @@
+#!/bin/bash
+# ${entorno} lo reemplaza Terraform con templatefile; $ID y $AZ los resuelve bash.
+# Solo usa Python, que ya viene en Amazon Linux 2023: no necesita salida a Internet.
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+ID=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id)
+AZ=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/placement/availability-zone)
+mkdir -p /srv/web
+echo "{\"entorno\":\"${entorno}\",\"instancia\":\"$ID\",\"zona\":\"$AZ\"}" > /srv/web/index.html
+cd /srv/web && nohup python3 -m http.server 8080 > /var/log/web.log 2>&1 &

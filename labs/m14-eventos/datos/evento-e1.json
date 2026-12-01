@@ -1,0 +1,8 @@
+[
+  {
+    "EventBusName": "andina-dev-comercio",
+    "Source": "andina.pedidos",
+    "DetailType": "PedidoCreado",
+    "Detail": "{\"cliente_id\":\"123\",\"pedido_id\":\"E1\",\"fecha\":\"2026-12-01\",\"total\":90000}"
+  }
+]

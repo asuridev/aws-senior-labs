@@ -1,0 +1,62 @@
+# Pipeline del M16: construye el catálogo, lo publica en ECR y despliega el M9.
+# Antes de usarlo: reemplaza 123456789012 por tu ID de cuenta y us-east-2 por tu región,
+# y sube backend.hcl al repositorio (no contiene secretos).
+# Revisa en el Marketplace de GitHub la versión mayor más reciente de cada acción.
+name: catalogo
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/catalogo/**"]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    outputs:
+      etiqueta: ${{ steps.meta.outputs.etiqueta }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        run: echo "etiqueta=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/github-publicar
+          aws-region: us-east-2
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Construir y publicar
+        run: |
+          IMAGEN=${{ steps.ecr.outputs.registry }}/andina/catalogo:${{ steps.meta.outputs.etiqueta }}
+          docker build --build-arg VERSION=${{ steps.meta.outputs.etiqueta }} -t $IMAGEN app/catalogo
+          docker push $IMAGEN
+
+  desplegar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment: dev
+    defaults:
+      run:
+        working-directory: labs/m09-ecs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.4" # la misma versión que usas localmente
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/github-desplegar
+          aws-region: us-east-2
+
+      - run: terraform init -backend-config=../../backend.hcl
+
+      - run: terraform apply -auto-approve -var="version_imagen=${{ needs.construir.outputs.etiqueta }}"
